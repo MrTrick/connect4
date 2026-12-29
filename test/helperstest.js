@@ -9,6 +9,18 @@ const { deepFreeze, chooseRandom, delayPromise } = require('../lib/helpers');
 describe('Helpers', function() {
 
 	describe('deepFreeze', function() {
+		it('should preserve and freeze shared references, including hidden properties', function() {
+			const shared = {value: 1};
+			const obj = {first: shared, second: shared};
+			Object.defineProperty(obj, 'hidden', {value: [], writable: true});
+
+			deepFreeze(obj);
+			assert.strictEqual(obj.first, shared);
+			assert.strictEqual(obj.second, shared);
+			assert.throws(() => shared.value++, TypeError);
+			assert.throws(() => obj.hidden.push(2), TypeError);
+		});
+
 		it('should freeze and return the object itself', function() {
 			let obj = {foo: 'bar'};
 			assert.strictEqual(obj, deepFreeze(obj), 'returns itself');
